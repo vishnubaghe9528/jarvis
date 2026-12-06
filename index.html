@@ -49,10 +49,31 @@
       width: 100%;
       max-width: 400px;
       min-height: 70px;
+      max-height: 260px;
+      overflow-y: auto;
       color: #ffffff;
-      font-size: 15px;
-      margin-bottom: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      text-align: left;
+      white-space: pre-wrap;
       word-wrap: break-word;
+    }
+    .video-actions {
+      display: none;
+      width: 100%;
+      max-width: 400px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .video-actions button {
+      flex: 1;
+      font-size: 13px;
+      padding: 10px;
+    }
+    .invideo-btn {
+      background: #ff2a5f !important;
+      color: #ffffff !important;
     }
     .input-area, .key-box {
       display: flex;
@@ -90,8 +111,13 @@
   <div id="status">बोलने के लिए गोले को दबाएं या नीचे लिखें...</div>
   <div id="responseBox">नमस्ते विष्णु! नीचे अपनी API Key पेस्ट करके 'सेव' दबाएं।</div>
 
+  <div class="video-actions" id="videoActions">
+    <button onclick="copyScript()">स्क्रिप्ट कॉपी करें</button>
+    <button class="invideo-btn" onclick="window.open('https://ai.invideo.io', '_blank')">1-Min Video Tool खोलें</button>
+  </div>
+
   <div class="input-area">
-    <input type="text" id="textCmd" placeholder="यहाँ लिखकर भी आदेश दें...">
+    <input type="text" id="textCmd" placeholder="जैसे: 1 मिनट की वीडियो हॉरर स्टोरी...">
     <button onclick="sendText()">भेजें</button>
   </div>
 
@@ -106,7 +132,7 @@
       const saved = localStorage.getItem("jarvis_api_key");
       if (saved) {
         document.getElementById('apiKeyInput').value = saved;
-        document.getElementById('responseBox').innerText = "नमस्ते विष्णु! मैं तैयार हूँ। बताइए क्या काम करना है?";
+        document.getElementById('responseBox').innerText = "नमस्ते विष्णु! मैं तैयार हूँ। 1 मिनट की वीडियो के लिए टॉपिक बोलें या लिखें।";
       }
     };
 
@@ -123,8 +149,14 @@
         return;
       }
       localStorage.setItem("jarvis_api_key", val);
-      document.getElementById('responseBox').innerText = "API Key सुरक्षित सेव हो गई! अब 'हेलो' बोलें या लिखकर भेजें।";
+      document.getElementById('responseBox').innerText = "API Key सुरक्षित सेव हो गई! अब '1 मिनट की वीडियो...' बोलें या लिखें।";
       speakHindi("API Key सेव हो गई है विष्णु, अब मैं तैयार हूँ।");
+    }
+
+    function copyScript() {
+      const text = document.getElementById('responseBox').innerText;
+      navigator.clipboard.writeText(text);
+      alert("पूरा 1-मिनट वीडियो प्लान कॉपी हो गया! अब '1-Min Video Tool खोलें' दबाकर वहां पेस्ट करें।");
     }
 
     function speakHindi(text) {
@@ -170,12 +202,12 @@
       recognition.start();
     }
 
-    async function callGemini(apiKey, model, promptText) {
+    async function callGemini(apiKey, model, promptText, systemInstruction) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: "तुम जार्विस हो। बहुत छोटे और सटीक हिंदी वाक्यों में जवाब दो (2 लाइन में): " + promptText }] }]
+          contents: [{ parts: [{ text: systemInstruction + promptText }] }]
         })
       });
       return await res.json();
@@ -183,8 +215,11 @@
 
     async function processCommand(command) {
       const responseBox = document.getElementById('responseBox');
+      const videoActions = document.getElementById('videoActions');
       const apiKey = localStorage.getItem("jarvis_api_key");
       const lowerCmd = command.toLowerCase();
+
+      videoActions.style.display = "none";
 
       if (lowerCmd.includes("यूट्यूब") || lowerCmd.includes("youtube")) {
         const msg = "जी, यूट्यूब खोल रहा हूँ।";
@@ -202,6 +237,14 @@
         return;
       }
 
+      if (lowerCmd.includes("फोटो बनाओ") || lowerCmd.includes("इमेज बनाओ") || lowerCmd.includes("image")) {
+        const msg = "AI इमेज बनाने के लिए Microsoft Designer खोल रहा हूँ।";
+        responseBox.innerText = msg;
+        speakHindi(msg);
+        window.open("https://designer.microsoft.com/image-creator", "_blank");
+        return;
+      }
+
       if (!apiKey) {
         const msg = "पहले नीचे अपनी API Key डालकर 'सेव' दबाएं।";
         responseBox.innerText = msg;
@@ -209,11 +252,36 @@
         return;
       }
 
+      const isOneMinVideo = lowerCmd.includes("1 मिनट") || lowerCmd.includes("एक मिनट") || lowerCmd.includes("1 minute") || lowerCmd.includes("वीडियो बनाओ");
+
+      if (isOneMinVideo) {
+        responseBox.innerText = "1 मिनट की वीडियो का पूरा प्लान और सीन तैयार कर रहा हूँ...";
+        const videoInstruction = "इस विषय पर पूरे 1 मिनट (60 सेकंड) की YouTube Shorts/Reels वीडियो के लिए 6 सीन (हर सीन 10 सेकंड) का प्लान बनाओ। हर सीन में हिंदी वॉइसओवर स्क्रिप्ट और उसके नीचे अंग्रेजी (English) में AI Video Prompt लिखो: ";
+        try {
+          let data = await callGemini(apiKey, "gemini-3.8-flash", command, videoInstruction);
+          if (data.error) {
+            data = await callGemini(apiKey, "gemini-2.5-flash", command, videoInstruction);
+          }
+          if (data.error) {
+            responseBox.innerText = "Google एरर: " + data.error.message;
+            return;
+          }
+          const aiReply = data.candidates[0].content.parts[0].text.replace(/\*/g, "");
+          responseBox.innerText = aiReply;
+          videoActions.style.display = "flex";
+          speakHindi("विष्णु, आपकी 1 मिनट की वीडियो का पूरा 6 सीन वाला प्लान तैयार है। नीचे बटन दबाकर इसे कॉपी करें और वीडियो टूल में पेस्ट कर दें।");
+        } catch (error) {
+          responseBox.innerText = "इंटरनेट या कनेक्शन में समस्या है: " + error.message;
+        }
+        return;
+      }
+
       responseBox.innerText = "सोच रहा हूँ...";
+      const instruction = "तुम जार्विस हो। बहुत छोटे और सटीक हिंदी वाक्यों में जवाब दो (2 लाइन में): ";
       try {
-        let data = await callGemini(apiKey, "gemini-2.5-flash", command);
+        let data = await callGemini(apiKey, "gemini-3.8-flash", command, instruction);
         if (data.error) {
-          data = await callGemini(apiKey, "gemini-2.0-flash", command);
+          data = await callGemini(apiKey, "gemini-2.5-flash", command, instruction);
         }
         if (data.error) {
           responseBox.innerText = "Google एरर: " + data.error.message;

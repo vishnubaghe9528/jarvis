@@ -88,7 +88,7 @@
 
   <div class="jarvis-orb" id="orb" onclick="activateJarvis()">JARVIS</div>
   <div id="status">बोलने के लिए गोले को दबाएं या नीचे लिखें...</div>
-  <div id="responseBox">नमस्ते विष्णु! नीचे अपनी नई AIza वाली API Key पेस्ट करके सेव करें।</div>
+  <div id="responseBox">नमस्ते विष्णु! नीचे अपनी API Key पेस्ट करके 'सेव' दबाएं।</div>
 
   <div class="input-area">
     <input type="text" id="textCmd" placeholder="यहाँ लिखकर भी आदेश दें...">
@@ -96,7 +96,7 @@
   </div>
 
   <div class="key-box">
-    <input type="text" id="apiKeyInput" placeholder="AIza... Key पेस्ट करें">
+    <input type="text" id="apiKeyInput" placeholder="API Key यहाँ पेस्ट करें">
     <button onclick="saveKey()">सेव</button>
     <button class="clear-btn" onclick="clearKey()">हटाएं</button>
   </div>
@@ -113,18 +113,18 @@
     function clearKey() {
       localStorage.removeItem("jarvis_api_key");
       document.getElementById('apiKeyInput').value = "";
-      document.getElementById('responseBox').innerText = "पुरानी Key हटा दी गई है। अब नई AIza... Key पेस्ट करके 'सेव' दबाएं।";
+      document.getElementById('responseBox').innerText = "पुरानी Key हटा दी गई है। अब नई Key पेस्ट करके 'सेव' दबाएं।";
     }
 
     function saveKey() {
       const val = document.getElementById('apiKeyInput').value.trim();
-      if (!val.startsWith("AIza")) {
-        alert("यह सही Key नहीं है! कृपया 'हटाएं' दबाएं और AIza से शुरू होने वाली Key पेस्ट करें।");
+      if (val.length < 15) {
+        alert("कृपया पहले बॉक्स में पूरी API Key पेस्ट करें।");
         return;
       }
       localStorage.setItem("jarvis_api_key", val);
-      document.getElementById('responseBox').innerText = "नई API Key सेव हो गई! अब 'हेलो' बोलें या लिखकर भेजें।";
-      speakHindi("नई API Key सेव हो गई है विष्णु, अब मैं तैयार हूँ।");
+      document.getElementById('responseBox').innerText = "API Key सुरक्षित सेव हो गई! अब 'हेलो' बोलें या लिखकर भेजें।";
+      speakHindi("API Key सेव हो गई है विष्णु, अब मैं तैयार हूँ।");
     }
 
     function speakHindi(text) {
@@ -171,7 +171,7 @@
     }
 
     async function callGemini(apiKey, model, promptText) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -203,7 +203,7 @@
       }
 
       if (!apiKey) {
-        const msg = "पहले नीचे अपनी AIza वाली API Key डालकर 'सेव' दबाएं।";
+        const msg = "पहले नीचे अपनी API Key डालकर 'सेव' दबाएं।";
         responseBox.innerText = msg;
         speakHindi(msg);
         return;

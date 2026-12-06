@@ -117,7 +117,7 @@
   </div>
 
   <div class="input-area">
-    <input type="text" id="textCmd" placeholder="जैसे: 1 मिनट की वीडियो हॉरर स्टोरी...">
+    <input type="text" id="textCmd" placeholder="जैसे: 1 मिनट की वीडियो या Video bana do...">
     <button onclick="sendText()">भेजें</button>
   </div>
 
@@ -229,7 +229,7 @@
         return;
       }
 
-      if (lowerCmd.includes("मेरा चैनल")) {
+      if (lowerCmd.includes("मेरा चैनल") || lowerCmd.includes("mera channel")) {
         const msg = "आपका यूट्यूब चैनल खोल रहा हूँ।";
         responseBox.innerText = msg;
         speakHindi(msg);
@@ -237,7 +237,7 @@
         return;
       }
 
-      if (lowerCmd.includes("फोटो बनाओ") || lowerCmd.includes("इमेज बनाओ") || lowerCmd.includes("image")) {
+      if (lowerCmd.includes("फोटो बना") || lowerCmd.includes("इमेज बना") || lowerCmd.includes("photo") || lowerCmd.includes("image")) {
         const msg = "AI इमेज बनाने के लिए Microsoft Designer खोल रहा हूँ।";
         responseBox.innerText = msg;
         speakHindi(msg);
@@ -252,7 +252,7 @@
         return;
       }
 
-      const isOneMinVideo = lowerCmd.includes("1 मिनट") || lowerCmd.includes("एक मिनट") || lowerCmd.includes("1 minute") || lowerCmd.includes("वीडियो बनाओ");
+      const isOneMinVideo = lowerCmd.includes("1 मिनट") || lowerCmd.includes("एक मिनट") || lowerCmd.includes("1 minute") || lowerCmd.includes("ek minute") || lowerCmd.includes("वीडियो") || lowerCmd.includes("video");
 
       if (isOneMinVideo) {
         responseBox.innerText = "1 मिनट की वीडियो का पूरा प्लान और सीन तैयार कर रहा हूँ...";
